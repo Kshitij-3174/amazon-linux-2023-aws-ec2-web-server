@@ -1,0 +1,413 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AWS EC2 Web Server Deployment using Amazon Linux 2023, Apache and Linux Administration.">
+    <title>CloudCore | AWS Linux Project</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --bg: #080d1b;
+            --surface: #101a30;
+            --blue: #38bdf8;
+            --purple: #a78bfa;
+            --white: #f8fafc;
+            --muted: #a7b2c7;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--white);
+            line-height: 1.7;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 8%;
+            background: rgba(8, 13, 27, 0.92);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid #24304a;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--blue);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--blue);
+        }
+
+        .hero {
+            min-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 80px 20px;
+            background:
+                radial-gradient(ellipse at 20% 20%, #1e3a8a55, transparent 45%),
+                radial-gradient(ellipse at 80% 70%, #7c3aed33, transparent 45%);
+        }
+
+        .tag {
+            color: var(--blue);
+            background: #38bdf815;
+            border: 1px solid #38bdf855;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 6vw, 72px);
+            line-height: 1.15;
+            max-width: 900px;
+            margin-bottom: 22px;
+        }
+
+        .gradient {
+            background: linear-gradient(90deg, var(--blue), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            max-width: 680px;
+            color: var(--muted);
+            font-size: 17px;
+            margin-bottom: 32px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 25px;
+            border-radius: 9px;
+            background: linear-gradient(100deg, #0284c7, #7c3aed);
+            color: white;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px #38bdf833;
+        }
+
+        .section {
+            padding: 85px 8%;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--muted);
+            margin: 0 auto 45px;
+            max-width: 650px;
+        }
+
+        .about-box {
+            max-width: 900px;
+            margin: auto;
+            padding: 35px;
+            background: var(--surface);
+            border: 1px solid #263653;
+            border-radius: 18px;
+            color: var(--muted);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid #263653;
+            border-radius: 16px;
+            padding: 27px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-7px);
+            border-color: var(--blue);
+            box-shadow: 0 12px 30px #0005;
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: var(--blue);
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .architecture {
+            max-width: 850px;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .architecture div {
+            width: 100%;
+            max-width: 500px;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            background: var(--surface);
+            border: 1px solid #38517c;
+        }
+
+        .architecture span {
+            color: var(--blue);
+            font-size: 22px;
+        }
+
+        .tech-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .tech {
+            padding: 12px 22px;
+            background: #17233c;
+            border: 1px solid #344767;
+            border-radius: 9px;
+            color: #dbeafe;
+        }
+
+        .status {
+            text-align: center;
+            background: linear-gradient(120deg, #102b46, #251747);
+            border: 1px solid #42577d;
+            border-radius: 18px;
+            padding: 35px;
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .status p {
+            color: var(--muted);
+            margin-top: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 28px 15px;
+            border-top: 1px solid #24304a;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .navbar {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .nav-links {
+                gap: 13px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .section {
+                padding: 65px 6%;
+            }
+
+            .about-box {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">☁ CloudCore</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#technologies">Technologies</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="tag">LINUX • AWS • CLOUD COMPUTING</div>
+        <h1>Building the Future with <span class="gradient">Cloud Technology</span></h1>
+        <p>
+            A hands-on cloud computing project demonstrating
+            web server deployment, Linux administration and
+            automation using Amazon Web Services.
+        </p>
+        <a href="#about" class="btn">Explore Project ↓</a>
+    </section>
+
+    <section class="section" id="about">
+        <h2 class="section-title">About The Project</h2>
+        <p class="section-subtitle">
+            A practical implementation of Linux server administration
+            and cloud infrastructure.
+        </p>
+
+        <div class="about-box">
+            <p>
+                This project focuses on deploying and managing a web
+                server on Amazon EC2 using Amazon Linux 2023.
+                Apache HTTP Server will host a responsive static website.
+            </p>
+            <br>
+            <p>
+                It also demonstrates Linux package management,
+                user and permission management, system services,
+                Bash scripting and Git-based version control.
+            </p>
+        </div>
+    </section>
+
+    <section class="section" id="architecture">
+        <h2 class="section-title">Cloud Architecture</h2>
+        <p class="section-subtitle">
+            A simplified view of the planned deployment workflow.
+        </p>
+
+        <div class="architecture">
+            <div>🌐 Internet / User Browser</div>
+            <span>↓</span>
+            <div>🔐 AWS Security Group</div>
+            <span>↓</span>
+            <div>☁ AWS EC2 Instance</div>
+            <span>↓</span>
+            <div>🐧 Amazon Linux 2023</div>
+            <span>↓</span>
+            <div>⚙ Apache HTTP Server</div>
+            <span>↓</span>
+            <div>💻 HTML / CSS Website</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">Project Components</h2>
+        <p class="section-subtitle">
+            Core technologies and skills covered in this project.
+        </p>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-icon">☁️</div>
+                <h3>AWS EC2</h3>
+                <p>Provisioning and managing a virtual server in AWS cloud infrastructure.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🐧</div>
+                <h3>Linux Administration</h3>
+                <p>Practicing users, groups, permissions, package management and system services.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🌐</div>
+                <h3>Apache Web Server</h3>
+                <p>Installing, configuring and managing the Apache HTTP Server.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">📊</div>
+                <h3>Bash Monitoring</h3>
+                <p>Creating scripts to monitor server resources and system information.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="technologies">
+        <h2 class="section-title">Technologies Used</h2>
+        <p class="section-subtitle">
+            Tools and platforms planned for this implementation.
+        </p>
+
+        <div class="tech-list">
+            <span class="tech">AWS EC2</span>
+            <span class="tech">Amazon Linux 2023</span>
+            <span class="tech">Apache</span>
+            <span class="tech">Linux</span>
+            <span class="tech">Bash</span>
+            <span class="tech">HTML5</span>
+            <span class="tech">CSS3</span>
+            <span class="tech">Git</span>
+            <span class="tech">GitHub</span>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="status">
+            <h2>Project Status</h2>
+            <p>Currently under development. More features and deployment details will be added as the project progresses.</p>
+            <br>
+            <span class="tag">● IN PROGRESS</span>
+        </div>
+    </section>
+
+    <footer>
+        <p>CloudCore | AWS EC2 & Amazon Linux 2023 Project</p>
+        <p>Built as a hands-on Linux and Cloud Computing learning project.</p>
+    </footer>
+
+</body>
+</html>
